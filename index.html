@@ -184,6 +184,20 @@
   function unlockShell(via) {
     lock.classList.add('hide');
     if (!appLoaded) frame.src = appUrl() + (via === 'pin' ? '&g=pin' : '&g=bio');
+    if (via !== 'pin') sendBioOk();
+  }
+
+  /* ✅ v10: האפליקציה נטענת מראש מאחורי השער (בלי g=bio), ולכן אחרי אימות ביומטרי
+     המעטפת מודיעה לה ישירות — והיא נכנסת עם הסשן השמור במכשיר, בלי קוד. */
+  var bioAck = false;
+  function sendBioOk() {
+    bioAck = false;
+    var n = 0;
+    var t = setInterval(function () {
+      var w = _appWin();
+      if (w) { try { w.postMessage({ cmd: 'bio-ok' }, '*'); } catch (e) {} }
+      if (bioAck || ++n >= 30) clearInterval(t);
+    }, 400);
   }
 
   /* ── מצבי שער ── */
@@ -256,6 +270,7 @@
         frame.src = appUrl() + '&g=bio';
         loader.classList.remove('hide');
         lock.classList.add('hide');
+        sendBioOk();
         setTimeout(function () { appLoaded = false; }, 100);
       } else {
         unlockShell();
@@ -366,6 +381,7 @@
   window.addEventListener('message', function (e) {
     if (!e.data) return;
     if (e.data.cmd === 'nav-port' && e.ports && e.ports.length) { _appPort = e.ports[0]; return; }
+    if (e.data.cmd === 'bio-ack') { bioAck = true; return; }
     if (e.data.cmd === 'nav-depth' || e.data.cmd === 'nav-report') {
       var d = Number(e.data.depth) || 0;
       if (d > _appDepth) { for (var i = _appDepth; i < d; i++) { _shellDepth++; _pushState(); } }
