@@ -144,7 +144,18 @@
      כך שהדפדפן בטלפון לעולם לא יגיש את הגרסה הקודמת מהמטמון שלו. */
   function appUrl() {
     // ✅ v4: shell=1 מסמן לאפליקציה שהיא בתוך המעטפת (מפעיל זכירת מכשיר) + ריענון מטמון
-    return APP_EMBED_URL + (APP_EMBED_URL.indexOf('?') >= 0 ? '&' : '?') + 'rv=' + Date.now() + '&shell=1';
+    return APP_EMBED_URL + (APP_EMBED_URL.indexOf('?') >= 0 ? '&' : '?') + 'rv=' + Date.now() + '&shell=1' + apkParam();
+  }
+
+  /* ✅ v5: גרסת אפליקציית האנדרואיד. ה־APK פותח את index.html?apk=N; APK ישן (1–4) נפתח בלי
+     הפרמטר, ומזוהה לפי ה־referrer (android-app://). האפליקציה מציגה הודעת עדכון כשיש גרסה חדשה. */
+  function apkParam() {
+    try {
+      var m = /[?&]apk=(\d{1,4})\b/.exec(location.search), v = m ? m[1] : null;
+      if (v === null && /^android-app:\/\/io\.github\.ofirr_dot\./.test(document.referrer || '')) v = '0';
+      if (v !== null) sessionStorage.setItem('apkVer', v); else v = sessionStorage.getItem('apkVer');
+      return v !== null ? '&apk=' + v : '';
+    } catch (e) { return ''; }
   }
 
   var frame = document.getElementById('frame');
