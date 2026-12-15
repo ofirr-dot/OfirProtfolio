@@ -2,7 +2,7 @@
    v6: רשת-קודם ל-index.html ול-manifest כדי שעדכוני המעטפת
    יגיעו לטלפון מיד (מטמון רק כגיבוי לאופליין),
    cache-first לאייקונים הקבועים, וניקוי גרסאות ישן. */
-var CACHE = 'ofir-shell-v6';
+var CACHE = 'ofir-shell-v7';
 var ICONS = ['./icon-192.png', './icon-512.png', './icon-512-maskable.png'];
 var ASSETS = ['./', './index.html', './manifest.webmanifest'].concat(ICONS);
 
