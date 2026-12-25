@@ -144,7 +144,16 @@
      כך שהדפדפן בטלפון לעולם לא יגיש את הגרסה הקודמת מהמטמון שלו. */
   function appUrl() {
     // ✅ v4: shell=1 מסמן לאפליקציה שהיא בתוך המעטפת (מפעיל זכירת מכשיר) + ריענון מטמון
-    return APP_EMBED_URL + (APP_EMBED_URL.indexOf('?') >= 0 ? '&' : '?') + 'rv=' + Date.now() + '&shell=1' + apkParam();
+    return APP_EMBED_URL + (APP_EMBED_URL.indexOf('?') >= 0 ? '&' : '?') + 'rv=' + Date.now() + '&shell=1' + apkParam() + tabParam();
+  }
+
+  /* ✅ v6: קיצורי הדרך באייקון של אפליקציית האנדרואיד פותחים index.html?apk=N&tab=<מסך>.
+     שם המסך (אותיות קטנות בלבד) מועבר לאפליקציה, והיא פותחת אותו אחרי הכניסה והטעינה. */
+  function tabParam() {
+    try {
+      var m = /[?&]tab=([a-z]{2,20})(?:&|$)/.exec(location.search);
+      return m ? '&tab=' + m[1] : '';
+    } catch (e) { return ''; }
   }
 
   /* ✅ v5: גרסת אפליקציית האנדרואיד. ה־APK פותח את index.html?apk=N; APK ישן (1–4) נפתח בלי
