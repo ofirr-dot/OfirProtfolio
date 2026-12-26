@@ -144,7 +144,8 @@
      כך שהדפדפן בטלפון לעולם לא יגיש את הגרסה הקודמת מהמטמון שלו. */
   function appUrl() {
     // ✅ v4: shell=1 מסמן לאפליקציה שהיא בתוך המעטפת (מפעיל זכירת מכשיר) + ריענון מטמון
-    return APP_EMBED_URL + (APP_EMBED_URL.indexOf('?') >= 0 ? '&' : '?') + 'rv=' + Date.now() + '&shell=1' + apkParam() + tabParam();
+    // ✅ v7: sv=7 מודיע לאפליקציה שהמעטפת יודעת לטעון אותה מחדש כשיש גרסה חדשה (app-reload)
+    return APP_EMBED_URL + (APP_EMBED_URL.indexOf('?') >= 0 ? '&' : '?') + 'rv=' + Date.now() + '&shell=1&sv=7' + apkParam() + tabParam();
   }
 
   /* ✅ v6: קיצורי הדרך באייקון של אפליקציית האנדרואיד פותחים index.html?apk=N&tab=<מסך>.
@@ -337,6 +338,25 @@
       }
     } catch (err) { return; }
     showLock({ relock: true });
+  });
+
+  /* ✅ v7: האפליקציה מבקשת טעינה מחדש כשהיא מגלה שבשרת יש גרסה חדשה מהדף הפתוח.
+     הטלפון משאיר את המעטפת פתוחה ברקע, ולכן בלי זה פריסה חדשה לא מגיעה עד שסוגרים את האפליקציה. */
+  var _lastAppReload = 0;
+  window.addEventListener('message', function (e) {
+    if (!e.data || e.data.cmd !== 'app-reload') return;
+    try {
+      if (e.origin !== 'null') {
+        var host = new URL(e.origin).hostname;
+        if (!/\.googleusercontent\.com$/.test(host)) return;
+      }
+    } catch (err) { return; }
+    if (Date.now() - _lastAppReload < 20000) return;   /* לא יותר מפעם ב־20 שניות */
+    _lastAppReload = Date.now();
+    var open = lock.classList.contains('hide');        /* המשתמש כבר עבר את השער */
+    loader.classList.remove('hide');
+    frame.src = appUrl() + (open ? '&g=bio' : '');
+    if (open) sendBioOk();
   });
 
   /* ── מסך טעינה ── */
